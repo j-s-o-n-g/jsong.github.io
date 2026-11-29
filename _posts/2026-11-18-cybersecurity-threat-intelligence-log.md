@@ -1,12 +1,71 @@
 ---
 title: "Is Our Company Secure? - Recent Cyber Attacks Follow-up"
 date: 2026-11-18
-last_modified_at: 2026-11-27
+last_modified_at: 2026-11-29
 categories: [Security]
 tags: [cybersecurity, threat-intelligence, vulnerability, incident-response, secops]     # TAG names should always be lowercase
 comments: true
 mermaid: true
 ---
+
+<details markdown="1">
+<summary><strong>[2026-11-28 | 🇰🇷 KR] SEMA (<code>과학기술인공제회</code>) 210K-Record Breach, Samsung Securities &amp; Suhyup Bank Financial Leaks, and Douzone APO Spillovers</strong></summary>
+
+* **Incident Overview:** Between November 27 and November 28, 2026, BoanNews, DailySecu, and domestic financial outlets reported major personal-data breach notifications, expanded forensic tallies, and regulatory emergency actions across South Korea:
+  * **Korea Scientists &amp; Engineers Mutual-aid Association (`SEMA` / `과학기술인공제회`) Breach (Individual Notices Nov 27 / Reported Nov 27–28):** Following a November 8 server-vulnerability intrusion confirmed on November 25, SEMA began notifying current and former members of approximately **210,000 leaked records** spanning 16 fields—including encrypted Resident Registration Numbers (RRNs), encrypted login passwords, names, birth dates, mobile/office phone numbers, emails, home addresses, and detailed workplace/department/rank profiles (bank account numbers were unaffected). Authorities warned of heightened spear-phishing risks targeting national R&amp;D researchers.
+  * **Samsung Securities (`삼성증권`) &amp; Sh Suhyup Bank (`Sh수협은행`) Disclosures (Reported Nov 27–28):** Samsung Securities' second forensic audit of its Voice of Customer (VOC) attachment leak identified **3,927 additional victims**, raising the confirmed total from 8,241 to **12,168 customers**. Separately, Sh Suhyup Bank notified the Financial Supervisory Service (Nov 26 / reported Nov 27) of an external intrusion suspected of using AI-assisted brute-force enumeration on additional-authentication service codes from overseas IPs to access loan, credit, address, and insurance records of **54 customers** (core internet banking remained unaffected).
+  * **Douzone Bizon (`더존비즈온`) APO Backup Supply-Chain Spillover (Nov 27–28):** The **Seoul NPO Support Center (`서울시공익활동지원센터`)** notified staff and external instructors on November 27 of potential RRN and IRP bank-account exposure via the compromised Douzone APO backup server, while BoanNews' November 28 victim update added **K Auction**, **T&amp;S Engineering**, **Chuncheon Cultural Foundation**, **KLPGA**, and **Jaewon Food**.
+  * **PIPC Emergency Inspection &amp; University Portal Lockdowns (Nov 27–28):** Citing **1,019 breach reports** between January and October 2026 (~2.3x 2025's full-year total), the **Personal Information Protection Commission (PIPC)** launched a three-month joint public/private inspection starting in December, while universities (including Changwon National University and Korea National University of Transportation) restricted research-administration portals behind VPNs and 2FA after ~30 campus compromises.
+* **Solution / Remediation:**
+  1. **Lock Down Research, Finance &amp; Backup Portals With Rate Limits &amp; FIDO2 MFA:** Enforce strict API rate limiting, account lockout, and hardware FIDO2/WebAuthn MFA on secondary authentication codes, VOC attachment portals, and university research-administration systems so automated enumeration cannot harvest customer or researcher records.
+  2. **Audit &amp; Segregate Third-Party Backup Solutions (`APO`):** Isolate accounting/tax backup servers from public networks, restrict access to corporate VPNs and domestic/trusted IP allowlists, verify whether any historical tax-withholding archives remain exposed, and notify impacted employees/contractors promptly.
+  3. **Protect National R&amp;D &amp; Financial Users From Targeted Spear-Phishing:** Force immediate password rotation for affected SEMA members (especially where passwords were reused), deploy DMARC/DKIM filtering against institution-impersonation emails, and warn customers that banks and mutual-aid associations never request credentials via SMS or unsolicited calls.
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-11-28 | 🇺🇸 US] College Board AI-Assisted Breach (<code>CSS Profile</code>), <code>pCloud Pass</code> Incident &amp; Compromised <code>Q-Dir</code> / <code>DesktopOK</code> Supply-Chain RAT</strong></summary>
+
+* **Incident Overview:** Between November 27 and November 28, 2026, BleepingComputer and The Hacker News reported an AI-assisted U.S. education breach, a password-manager intrusion, and trojanized Windows utility downloads:
+  * **College Board Breach (`CSS Profile` &amp; Account Registration — Disclosed Nov 28):** After students and parents reported unexpected password resets over Thanksgiving, the **College Board** confirmed unauthorized access to systems supporting new account creation and **CSS Profile** financial-aid applications—preliminarily attributing the activity to sophisticated AI-assisted tooling (reportedly including `ARTEX`) probing professional signup endpoints. Basic registration details (names and emails) were exposed, forcing temporary shutdowns of new registrations and CSS Profile portals days before December 1 financial-aid deadlines (core SAT and AP score repositories remained unaffected).
+  * **pCloud Pass Cyberattack (Reported Nov 27–28):** Users with 2FA enabled received alerts of unfamiliar `"pd"` device logins from Luxembourg IPs (`45.131.244.7`, `45.131.247.10`) containing links to an internal QA host (`passqa1.pcloud.com`). **pCloud** confirmed a contained cyberattack on **pCloud Pass** that exposed a small number of user email addresses and triggered unauthorized login attempts, while emphasizing that client-side encrypted vaults, master passwords, and core cloud storage remained uncompromised.
+  * **SoftwareOK (`Q-Dir` &amp; `DesktopOK`) Supply-Chain Python RAT (Reported Nov 28 / AhnLab ASEC):** Attackers compromised official downloads and in-app update channels for popular Windows utilities **Q-Dir** (`12.83.0.0`, `12.84.0.0`, `12.85.0.0`) and **DesktopOK** (`12.82.0.0`, `12.85.0.0`), distributing validly signed trojanized installers that launched the legitimate app while silently unpacking (`dsv2_py39_agent.7z`) a persistent **Python-based RAT** capable of shell/Python execution, screenshots, file transfers, and scanning for 1,200+ security products.
+* **Solution / Remediation:**
+  1. **Harden Signup &amp; Identity Workflows Against Autonomous AI Scanners:** Enforce adaptive WAF bot mitigation, strict rate limits, and anomaly detection on account registration and password-reset endpoints, and isolate QA/staging subdomains (`passqa1.*`) from production user notification pipelines and shared session trusts.
+  2. **Verify Password Manager Vault Hygiene (`pCloud Pass`):** Rotate your pCloud account password, ensure a high-entropy unique Master Password is used (to resist offline brute-forcing if encrypted vault blobs were ever accessed), and stay alert for phishing leveraging leaked user email addresses.
+  3. **Remediate Trojanized `Q-Dir` / `DesktopOK` Installations Beyond Uninstalling:** Do **not** rely on standard app uninstallation—audit endpoints for rogue scheduled tasks, unexpected Python runtimes, and `dsv2_py39_agent.7z` artifacts; re-image confirmed infections and verify official SoftwareOK installer hashes before reinstalling clean releases.
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-11-28 | 🇪🇺 EU / 🇬🇧 UK] UK DWP Welfare Portal Cyberattack, Swiss Critical-Infrastructure AI Breaches, SAP <code>Project Granite</code> &amp; Hospital Incidents</strong></summary>
+
+* **Incident Overview:** Between November 27 and November 28, 2026, major European government, critical-infrastructure, enterprise software, and healthcare incidents unfolded across UK, Swiss, German, Spanish, and French disclosures:
+  * **UK Department for Work and Pensions (`DWP`) Cyberattack (Detected Nov 26 Night / Outage Nov 27 / Confirmed Nov 28):** The UK's largest-spending government department took public-facing portals offline—disrupting **Universal Credit**, **State Pension**, and **PIP** online services—after detecting a deliberate unauthorized access attempt. Investigations with the **NCSC** and **GC3** found no evidence of personal-data compromise, and routine benefit/pension payments continued as scheduled while claimants were warned against outage-themed phishing.
+  * **Swiss NCSC AI-Agent Critical Infrastructure Intrusions (Reported Nov 27–28 / Official Notice Nov 24):** Switzerland's National Cyber Security Centre confirmed five cyberattacks deploying autonomous **agentic AI** frameworks—four resulting in compromises, including at least two critical infrastructure operators spanning **electricity (power), drinking water, and telecommunications**—exploiting weak passwords, unpatched software, and public-facing misconfigurations at machine speed.
+  * **SAP SE `"Project Granite"` GitHub Environment Breach (Reported Nov 27–28):** Following leaked internal memos (*Der Spiegel*), **SAP** confirmed an intrusion into its GitHub development environment where attackers stole employee authentication tokens—reportedly aided by agentic AI tooling—to copy and modify source-code repositories. SAP halted CI/CD pipelines, restricted GitHub access, and rotated signing keys, finding no evidence of customer business-data access.
+  * **European Hospital Disruptions — Hospital del Mar (`REDCap`, Disclosed Nov 26–27) &amp; Guadeloupe University Hospital Ransomware:** Barcelona's Hospital del Mar isolated an intrusion targeting its **REDCap** research server (investigated with the Catalan Cybersecurity Agency; clinical care unaffected), while Guadeloupe University Hospital remained on manual pen-and-paper workflows with postponed surgeries and chemotherapy/radiation sessions under an **ANSSI** ransomware probe.
+* **Solution / Remediation:**
+  1. **Enforce 24-Hour Critical Patching &amp; Zero Public Exposure for OT/National Utilities:** Eliminate weak passwords and exposed administrative interfaces across power, water, telecom, and public-sector portals, and compress patch SLAs to under 24 hours to counter autonomous AI reconnaissance.
+  2. **Lock Down Developer VCS &amp; Code-Signing Pipelines (`Project Granite` Lesson):** Enforce short-lived hardware-backed GitHub tokens (FIDO2), mandatory signed commits with protected-branch reviews, and immediate revocation/re-signing audits whenever developer credentials are suspected compromised.
+  3. **Segregate Clinical &amp; Research Platforms (`REDCap`) With Immutable Backups:** Network-isolate research data systems from clinical EHR and telephony networks, patch `REDCap` (`CISA KEV`) immediately, and maintain offline, tested immutable backups to prevent prolonged manual healthcare fallbacks.
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-11-27 | 🇺🇸 US / 🇰🇷 KR / 🌐 Global] CISA KEV GeoServer RCE Chain (<code>CVE-2026-120705</code> / <code>129243</code>), KISA PAN-OS &amp; Synology DSM Advisories, and Cacti Zero-Day (<code>4HTTP2SHELL</code>)</strong></summary>
+
+* **Advisory Overview:** On November 27, 2026, **US CISA**, **KISA (KrCERT/CC)**, and threat researchers issued urgent alerts for actively exploited geospatial, firewall, NAS, and network-monitoring vulnerabilities:
+  * **OSGeo GeoServer RCE Chain (`CVE-2026-120705` &amp; `CVE-2026-129243` — CISA KEV Nov 27, Due Nov 30):** CISA added two actively exploited GeoServer flaws chained together for unauthenticated **RCE**: `CVE-2026-129243` (CVSS ~8.8, service-level auth bypass via manipulated paths like `x/WFS`) paired with `CVE-2026-120705` (CVSS ~8.6, WFS 2.0 `GetFeatureById` XML injection allowing local file reads to extract cookie-signing keys and SSRF). CISA also formally added **Drupal Core `CVE-2026-136716`** to KEV on November 27 (due November 30).
+  * **Palo Alto Networks PAN-OS Linux Kernel LPE (`CVE-2026-46300` / `"Fragnesia"`, `PAN-SA-2026-0015` — KISA Advisory Nov 27):** A Linux kernel `skb_try_coalesce()` memory-coalescing privilege escalation flaw actively chained with `PHP2Shell` RCE (`CVE-2026-109618` / `109619`) against internet-exposed PAN-OS management interfaces to obtain `root` and plant persistent webshells.
+  * **Synology DSM OAuth API Argument Injection (`CVE-2026-120382`, CVSS 9.8 Critical, `Synology-SA-26:21` — KISA Advisory Nov 27):** Unauthenticated remote command-argument injection (`CWE-88`) in the DSM OAuth API permitting arbitrary file read/write and denial of service across DSM `7.1`–`7.4` and BeeStation OS `1.5`.
+  * **Cacti Core `1.2.31` Unpatched Zero-Day (`4HTTP2SHELL` / `4HTTP2ROOT`, Reported Nov 27):** A publicly disclosed PoC exploits instances with **Guest Access** enabled via four unauthenticated HTTP requests (`preview_graphs_per_page` / `get_allowed_graphs()` -> `popen()`) to execute arbitrary OS commands as the Cacti web user.
+* **Solution / Remediation:**
+  1. **Patch GeoServer &amp; Drupal Before the Nov 30 CISA Deadline:** Upgrade **OSGeo GeoServer** to **`3.0.2+`**, **`2.28.6+`**, or **`2.27.7`** (EoL stopgap prior to branch migration), and verify **Drupal Core** is updated (`11.4.14+` / `11.3.23+` / `10.6.23+`) with `install.php` blocked.
+  2. **Patch PAN-OS (`PAN-SA-2026-0015`) &amp; Isolate Management Planes:** Upgrade to fixed PAN-OS releases—**`10.2.7-h41+` / `10.2.10-h45+` / `10.2.13-h29+` / `10.2.16-h14+` / `10.2.18-h15+`**, **`11.1.4-h40+` / `11.1.6-h42+` / `11.1.7-h14+` / `11.1.10-h38+` / `11.1.13-h18+` / `11.1.16-h6+`**, **`11.2.4-h25+` / `11.2.7-h25+` / `11.2.10-h19+` / `11.2.13-h6+` / `11.2.16-h3+`**, **`12.1.4-h15+` / `12.1.7-h15+` / `12.1.10-h6+`**, or **`12.2.4-h3+`**—and immediately remove PAN-OS management interfaces from the public internet.
+  3. **Upgrade Synology DSM (`CVE-2026-120382`) &amp; Mitigate Cacti `4HTTP2SHELL`:** Update Synology to **DSM `7.4.1-90080-2+`**, **`7.3.2-86009-6+`**, **`7.2.2-72806-11+`**, **`7.2.1-69057-14+`**, **`7.1.1-42962-10+`**, or **BeeStation OS `1.5.6-68000+`** (or disable the **OAuth Service** package as an interim mitigation). For **Cacti**, immediately disable **Guest Access**, restrict the web UI behind VPN/IP allowlists, and hunt logs for multi-request `popen()` exploitation.
+
+</details>
 
 <details markdown="1">
 <summary><strong>[2026-11-26 | 🇰🇷 KR] CJ Olive Young &amp; Danawa Breach Disclosures, HotelStory Repeat Hack &amp; Naddic Games Ransomware Claim</strong></summary>
