@@ -1,12 +1,73 @@
 ---
 title: "Is Our Company Secure? - Recent Cyber Attacks Follow-up"
 date: 2026-11-18
-last_modified_at: 2026-11-29
+last_modified_at: 2026-12-01
 categories: [Security]
 tags: [cybersecurity, threat-intelligence, vulnerability, incident-response, secops]     # TAG names should always be lowercase
 comments: true
 mermaid: true
 ---
+
+<details markdown="1">
+<summary><strong>[2026-11-30 | 🇰🇷 KR] Korea Post ePOST (<code>인터넷우체국</code>) 730K-Record Breach, KRX <code>KIND</code> Malware Leak, KT Skylife &amp; Flybit Actions</strong></summary>
+
+* **Incident Overview:** Between November 29 and December 1, 2026, BoanNews, DailySecu, and domestic authorities disclosed major South Korean public-sector, financial-market, telecom, and crypto-exchange security incidents:
+  * **Korea Post ePOST (`인터넷우체국`) Massive Leak (Confirmed Nov 30 / Reported Nov 30–Dec 1):** The Ministry of Science and ICT's Korea Post confirmed an 8-day external intrusion from overseas IPs (November 17–24) abusing non-member lookups on its recipient delivery-location change service (`수취인 배달장소 변경서비스`), exposing **~730,000+ registered-mail sender and recipient records** (names, physical addresses, and phone numbers; financial/card data remained unaffected). Korea Post blocked the attacker IPs, notified the PIPC, and referred the case to police.
+  * **Korea Exchange (`한국거래소` / `KRX`) `KIND` Malware Breach (Detected Nov 27 / Disclosed Nov 30):** Malware was planted on KRX's listed-company electronic disclosure system (`상장공시시스템` / `KIND`), exposing **138 individuals** (listed-company disclosure officers and standard-code applicants; names and corporate phone numbers—no general investor PII). The Financial Services Commission (FSC), FSS, and Financial Security Institute launched an on-site inspection.
+  * **KT Skylife (`KT스카이라이프`) Business System Intrusion (Occurred Nov 27 / Disclosed Nov 30):** Unauthorized external access to an internal business system compromised **~70,000 records** containing internal customer management numbers and mobile phone numbers (plus ~50 records with masked names and masked addresses).
+  * **Flybit (`플라이빗`) &amp; Creverse (`크레버스`) Follow-Up Actions (Nov 29–Dec 1):** Virtual-asset exchange **Flybit** suspended new user signups from November 29 (22:13 KST) through **December 7** after detecting persistent abnormal registration attempts (existing user trading and withdrawals remained unaffected). Separately, edtech firm **Creverse** disclosed (Nov 30–Dec 1) that 16 customer mobile phone numbers were exposed in the earlier November 12 **MetaM (`메타엠`)** contact-center vendor breach.
+* **Solution / Remediation:**
+  1. **Lock Down Non-Member Lookup APIs (`인터넷우체국` Lesson):** Require short-lived OTP or session verification, enforce strict per-IP/ASN rate limiting, and deploy behavioral bot defenses on parcel-tracking and delivery-modification endpoints to stop automated overseas PII harvesting.
+  2. **Harden Disclosure &amp; Internal Business Portals (`KRX KIND` / `KT Skylife`):** Deploy File Integrity Monitoring (FIM) and EDR on web/disclosure servers to detect malware/webshell placement immediately, isolate internal business apps behind zero-trust VPNs and FIDO2 MFA, and audit outsourced contact-center admin credentials (`MetaM`).
+  3. **Defend Users Against Targeted Smishing &amp; Account Abuse:** Issue proactive anti-smishing advisories warning postal and pay-TV subscribers against delivery-redirect or billing-discount phishing, and enforce signup velocity/anomaly throttling (`Flybit`).
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-11-30 | 🇺🇸 US / 🇰🇷 KR / 🌐 Global] CISA KEV Additions (Rejetto HFS <code>CVE-2026-61500</code> &amp; TYPO3 <code>CVE-2026-125160</code>), KISA SolarWinds <code>Serv-U</code>, <code>WP Rocket</code> RCE &amp; Erlang/OTP TLS Bypass</strong></summary>
+
+* **Advisory Overview:** On November 29–30, 2026, **US CISA**, **KISA (KrCERT/CC)**, and threat researchers warned of active exploitation and critical advisories across file-transfer, CMS, WordPress, and telecommunications/TLS infrastructure:
+  * **CISA KEV Additions — Rejetto HFS (`CVE-2026-61500`) &amp; TYPO3 (`CVE-2026-125160`) (Added Nov 30, Due Dec 3 under BOD 26-04):**
+    * **Rejetto HTTP File Server (`CVE-2026-61500`, HFS `3.0.0`–`3.2.0`):** Uses JavaScript's non-cryptographic `Math.random()` to derive its session-cookie signing key while leaking PRNG outputs in login responses—allowing unauthenticated attackers to reconstruct the key, forge an admin session cookie, and execute arbitrary code via `server_code`.
+    * **TYPO3 CMS Form Framework (`CVE-2026-125160` / `TYPO3-CORE-SA-2026-029`):** File-upload error messages (`FileUpload` / `ImageUpload`) leak internal storage and session sub-folder paths, enabling attackers to predict public file URLs and trigger potential XSS.
+  * **KISA Advisory `#2656` — SolarWinds `Serv-U` 11-Flaw Bundle (Nov 30):** KISA urged immediate patching of **SolarWinds Serv-U (`<= 2026.3`)** for 11 vulnerabilities—led by **`CVE-2026-82322`** (CVSS 9.1 Critical improper access control letting domain group admins escalate to Server Administrator), OS command injection (`CVE-2026-123166`), path traversal (`CVE-2026-123167`), type confusion (`CVE-2026-82320` / `82321`), and TOCTOU race conditions (`CVE-2026-82315` / `82316` / `82319`).
+  * **WP Rocket WordPress Caching Plugin RCE (`CVE-2026-125812`, CVSS 9.8 — Active Mass Exploitation Reported Nov 29–30):** Path traversal / unauthenticated PHP RCE in **WP Rocket `3.15`–`3.24.1`** triggered when *LazyLoad for CSS background images* or *Self-host Google Fonts* is enabled, driving thousands of automated daily attack waves.
+  * **Erlang/OTP TLS 1.2 / DTLS Auth Bypass (`CVE-2026-124286`, CVSS 9.1 — Reported Nov 29–30):** Signature-verification bypass in `ssl_handshake` allowing on-path attackers to impersonate any TLS 1.2 or DTLS server without presenting a certificate.
+* **Solution / Remediation:**
+  1. **Meet the December 3 CISA KEV Deadline &amp; Conduct BOD 26-04 Forensic Triage:** Upgrade **Rejetto HFS** to **`3.2.1+`** and **TYPO3 CMS** to **`14.3.12+`**, **`13.4.40+`**, **`12.4.52+`**, **`11.5.57+`**, or **`10.4.63+`**.
+  2. **Upgrade SolarWinds `Serv-U` (`#2656`):** Update to **Serv-U `2026.4+`** immediately and restrict internet exposure of FTP/SFTP management ports given historical ransomware (`Clop`) exploitation of Serv-U.
+  3. **Patch `WP Rocket` &amp; Erlang/OTP Immediately:** Update **WP Rocket** to **`3.24.2+`** (or temporarily disable CSS background LazyLoad and local font hosting, and scan WordPress roots for malicious PHP files/admin accounts). Upgrade **Erlang/OTP** to **`29.0.3`**, **`28.5.0.9`**, or **`27.3.4.14`** (or enforce TLS 1.3 only via `{versions, ['tlsv1.3']}`).
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-11-30 | 🇺🇸 US / 🌐 Global] Turnitin Breach Update, <code>easyDNS</code> AWS-Key &amp; Mail Leak, Pacific Blue Cross Outage, <code>React2Keys</code> &amp; New Balance Japan</strong></summary>
+
+* **Incident Overview:** Between November 29 and November 30, 2026, BleepingComputer and vendor disclosures detailed major education, DNS/cloud, healthcare-benefits, and e-commerce compromises:
+  * **Turnitin Breach Confirmation (CEO Update Nov 30):** CEO Chris Caren confirmed unauthorized access between October 1 and November 23 across systems supporting **Turnitin Similarity, SimCheck, iThenticate, and Feedback Studio**, exposing names and email addresses for a subset of global institutional users (student submissions, government IDs, financial records, ExamSoft, and Gradescope were unaffected; Kroll is leading forensics ahead of Dec 14 institutional notices).
+  * **easyDNS Monitoring &amp; AWS Compromise (BleepingComputer Follow-Up Nov 30):** Attackers pivoted from an internal monitoring system (Nov 25) into easyDNS's AWS account (Nov 26), stealing customer PII, partial card metadata (last 4 digits/expiry), **customer-stored AWS BYOK keys (`easyRoute53`)** with observed malicious abuse, **28,941 unsalted SHA-256 `easyMail` password hashes** across 14,780 domains, and 6,413 legacy SMTP passwords.
+  * **Pacific Blue Cross Cyber Incident (BleepingComputer Nov 30):** British Columbia's largest health benefits provider (~1.7 million members) kept its website, contact center, and real-time healthcare direct-billing claims processing offline while containing a disruptive cyberattack (disability benefit payments continued unaffected).
+  * **`React2Keys` AI-Driven Credential Campaign &amp; New Balance Japan (`KARTE`, Nov 29–30):** CloudSEK exposed **React2Keys**, an automated campaign polling Certificate Transparency logs to exploit unpatched Next.js/React Server Components (`React2Shell` / `CVE-2025-55182`), compromising ~19,000+ hosts across ~400 organizations and stealing **50,000+ credentials** (cloud, database, payment, and AI tokens). Separately, **New Balance Japan** disclosed that the **PLAID `KARTE`** analytics supply-chain breach exposed up to **3.74 million** online-store records (customer IDs, gender, DOB, purchased product names, and ~120,000 hashed emails; full names, phones, cards, and passwords unaffected).
+* **Solution / Remediation:**
+  1. **Revoke `easyDNS` BYOK AWS Keys &amp; Rotate `easyMail` Passwords:** Immediately revoke and rotate any AWS IAM keys stored in easyDNS (`easyRoute53`), audit CloudTrail for unauthorized Route 53/IAM changes, force `easyMail` password resets (unsalted SHA-256 is trivially crackable), and isolate internal monitoring tools from cloud admin trusts.
+  2. **Patch `React2Shell` (`CVE-2025-55182`) Before CT-Log Scanners Strike:** Immediately update all React/Next.js deployments—especially newly provisioned TLS subdomains visible in public Certificate Transparency logs—and rotate exposed `.env` cloud, DB, and AI API keys.
+  3. **Protect Academic &amp; E-Commerce Users From Targeted Phishing:** Alert Turnitin institutional users and New Balance Japan shoppers to watch for spear-phishing referencing academic accounts or past product purchases.
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-11-29 | 🇪🇺 EU / 🇬🇧 UK] Czech Citizen Portal &amp; <code>eDoklady</code> Digital ID Attack, German Retailer <code>dm</code> (<code>Bazaarvoice</code>) &amp; Jagex <code>RuneScape</code> Breach</strong></summary>
+
+* **Incident Overview:** Between November 29 and November 30, 2026, high-impact European national digital-identity, retail supply-chain, and gaming compromises unfolded:
+  * **Czech Republic Citizen Portal &amp; `eDoklady` Digital ID Cyberattack (Occurred Nov 29 / Disrupted Nov 29–30):** Attackers compromised the CMS of the Czech Digital and Information Agency (DIA)'s **Citizen Portal (*Portál občana*)** and defaced pages with `"Hacked by Gothic Panda enterprises"` (an alias linked to APT3, with NÚKIB and cybercrime police investigating attribution). Authorities preemptively took the Citizen Portal, Public Administration Portal, and **`eDoklady`** mobile digital ID app (used by 1M+ citizens) offline—leaving law enforcement unable to verify electronic IDs and forcing reliance on physical cards—with no initial evidence of personal-data exfiltration.
+  * **German Drugstore `dm-drogerie markt` Supply-Chain Breach (`Bazaarvoice`, Disclosed Nov 29–30):** Following an October 15–22 intrusion at US product-review SaaS vendor **Bazaarvoice** (notified late November 28), German retailer `dm` (including Austria and Czechia subsidiaries) warned online shoppers of exposed names, email addresses, order numbers, and order values (passwords, payment data, and itemized purchase histories were unaffected).
+  * **UK Developer Jagex (`RuneScape` / `OSRS`) System Breach (Detected Nov 28 / Reported Nov 29–30):** British game studio **Jagex** took login servers offline for ~14 hours after unauthorized system access potentially exposed player email addresses, hashed passwords, and MFA authenticator token metadata, forcing a global reset of all authentication tokens.
+* **Solution / Remediation:**
+  1. **Segregate National e-ID &amp; Government CMS Tiers (`eDoklady` Lesson):** Isolate public-facing CMS servers from core national digital-identity verification backends, enforce FIDO2 MFA and WAF rules on CMS admin planes, and maintain documented physical-ID fallback procedures for police and public agencies.
+  2. **Minimize Order PII in Third-Party Review/Marketing SaaS (`Bazaarvoice`):** Strip sensitive order-value or full-name fields from third-party review widgets where not strictly required, and enforce 24–72 hour vendor breach-notification SLAs.
+  3. **Enforce Global MFA Re-Enrollment &amp; Credential Hygiene (`Jagex`):** Require impacted users to rotate any reused passwords immediately and re-bind authenticator tokens exclusively through verified official login portals.
+
+</details>
 
 <details markdown="1">
 <summary><strong>[2026-11-28 | 🇰🇷 KR] SEMA (<code>과학기술인공제회</code>) 210K-Record Breach, Samsung Securities &amp; Suhyup Bank Financial Leaks, and Douzone APO Spillovers</strong></summary>
