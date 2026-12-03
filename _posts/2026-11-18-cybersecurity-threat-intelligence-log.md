@@ -1,12 +1,70 @@
 ---
 title: "Is Our Company Secure? - Recent Cyber Attacks Follow-up"
 date: 2026-11-18
-last_modified_at: 2026-12-01
+last_modified_at: 2026-12-03
 categories: [Security]
 tags: [cybersecurity, threat-intelligence, vulnerability, incident-response, secops]     # TAG names should always be lowercase
 comments: true
 mermaid: true
 ---
+
+<details markdown="1">
+<summary><strong>[2026-12-02 | 🇰🇷 KR] NC Dinos Access-Key Breach, <code>t'order</code> (<code>티오더</code>) Restaurant SaaS Leak &amp; <code>Goodoc</code> / Hanwha Connect Disclosures</strong></summary>
+
+* **Incident Overview:** Between December 1 and December 2, 2026, BoanNews and DailySecu reported major domestic personal-data breaches involving leaked access keys, nationwide point-of-sale tablets, healthcare booking APIs, and ongoing Douzone APO supply-chain spillovers:
+  * **NC Dinos (`NC 다이노스`) Website Breach (Intrusion Nov 29 / Confirmed Dec 1 / Disclosed Dec 2):** External attackers abused a leaked service **Access Key** to gain unauthorized access to the KBO baseball club's website systems, exposing member IDs, names, one-way encrypted passwords, genders, birth dates, mobile phone numbers, email addresses, home addresses, and **CI/DI** identity linkage values (including legal guardian CI/DI for members under age 14; total victim count undisclosed). The club revoked the leaked key, blocked attacker IPs, reported the breach to KISA and the PIPC, and warned members against ticket-refund phishing.
+  * **t'order (`티오더`) Table-Order SaaS Breach (Detected Nov 29 / Apologized Dec 2):** South Korea's leading restaurant tablet-ordering provider (350,000+ deployed tablets nationwide) suffered unauthorized external access exposing merchant owner records (store names, owner names, business registration numbers, store account IDs/passwords, contract amounts/terms, plus bank account numbers, emails, addresses, and manager contacts for some stores) alongside customer mobile phone numbers paired with visited store names, table numbers, and visit timestamps from tablet events and call services (RRNs unaffected; total headcount undisclosed).
+  * **Goodoc (`굿닥`) &amp; Hanwha Connect (`한화커넥트`) Disclosures (Reported Dec 1–2):** Hospital reservation platform **Goodoc**'s API authentication vulnerability breach was confirmed at **93,332 users** (names, phone numbers, addresses, clinic reception details, and legal guardian data), while investigators also flagged potential **Douzone Bizon (`더존비즈온`) APO** backup exposure at Goodoc and **Hanwha Connect**—where potentially exposed APO records include employee names, corporate card numbers, bank names/account numbers, and partner names, phone numbers, emails, addresses, and **Resident Registration Numbers (RRNs)**.
+* **Solution / Remediation:**
+  1. **Eliminate Static Access Keys &amp; Enforce Secrets Lifecycle Governance (`NC Dinos`):** Store API/service access keys exclusively in managed secrets vaults with automated rotation and least-privilege IAM scopes; scan codebases and CI/CD artifacts for leaked credentials and revoke compromised keys immediately.
+  2. **Lock Down Multi-Tenant SaaS &amp; Booking APIs (`t'order` / `Goodoc`):** Enforce object-level authorization (BOLA/IDOR checks) on healthcare and hospitality APIs, isolate merchant banking/settlement records from tablet operational databases, and require immediate password resets across all `t'order` master tablet accounts.
+  3. **Audit Douzone APO Backup Archives &amp; Defend Against Targeted Smishing (`Hanwha Connect`):** Disconnect or VPN-isolate legacy accounting backup shares, purge unnecessary historical RRN and corporate-card archives, monitor corporate cards for anomalous charges, and warn fans/diners/patients against ticket-refund or clinic-reservation smishing.
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-12-02 | 🇺🇸 US / 🇰🇷 KR / 🌐 Global] HPE COP CVSS 10.0 Credentials, <code>Django4Shell</code> RCE, EDK II UEFI Bypass, Docker Sandboxes &amp; OpenSSL/Android Patches</strong></summary>
+
+* **Advisory Overview:** Between December 1 and December 2, 2026, **KISA (KrCERT/CC)**, **US CISA**, and major software vendors issued urgent security updates and threat advisories spanning enterprise network controllers, web frameworks, firmware, AI sandboxes, and mobile OSes:
+  * **HPE Networking Central On-Premises (`COP`) Critical Advisory (`HPESBNW05189` / KISA Dec 1–2):** HPE and KISA warned of **CVE-2026-137285** and **CVE-2026-137286** (both **CVSS 10.0 Critical**)—unauthenticated hard-coded credentials allowing SSH appliance takeover and arbitrary sensitive data access/modification in `COP <= 2.5.8.12`, patched alongside command injection, deserialization, SSRF, and auth-bypass flaws (`CVE-2026-137285`–`137296`, `137302`).
+  * **Django `"Django4Shell"` Arbitrary File Write / RCE (`CVE-2026-124827`, CVSS 9.0 — Dec 2):** Emergency Django updates resolved an incomplete patch bypass in GeoDjango's `RasterField` parsing (`CVE-2026-15307` / `87890`), enabling crafted payloads to write arbitrary files and deploy server webshells.
+  * **TianoCore EDK II UEFI / PXE Secure Boot Bypass (`CVE-2026-97631`, CVSS 9.5 — Dec 1–2):** Independently uncovered by Google and Anthropic AI auditing models, an 18-year-old buffer overflow in EDK II PXE network-boot code allows network-adjacent attackers to execute pre-OS code and bypass Secure Boot.
+  * **Docker Sandboxes (`CVE-2026-136998`), MCP Gateway (`CVE-2026-76092`), OpenSSL (`4.1.1`) &amp; Android Dec 2026 Bulletin (Dec 1–2):** Docker patched `CVE-2026-136998` (`0.43.0`–`< 0.55.0`), which could leak AI provider API keys (OpenAI, Anthropic, GitHub, Google); KISA highlighted **MCP Gateway** container auth bypass **`CVE-2026-76092`** (CVSS 9.2, `0.25.0`–`< 0.43.1`); **OpenSSL** patched ECH hostname verification bypass (`CVE-2026-120665`) and TLS/DTLS handshake memory exhaustion (`CVE-2026-123780`); and Google's December Android bulletin (`2026-12-01`) fixed **85 flaws** including zero-click System RCEs in MPEG-2 (`CVE-2026-59024`, CVSS 9.8) and IMS (`CVE-2026-59039`). *(Simultaneously, **CISA** warned of autonomous **Agentic Offensive Frameworks**—`ARTEX`, `Cairn`, `CyberStrikeAI`, `HexStrike`—actively compromising FCEB agencies and critical infrastructure, underscoring strict **BOD 26-04** / Dec 3 KEV compliance.)*
+* **Solution / Remediation:**
+  1. **Patch HPE COP &amp; Segment Management Planes:** Upgrade **HPE Networking Central On-Premises** to **`2.5.8.13+`** immediately; where upgrades are pending, isolate CLI/web management interfaces to dedicated Layer 2 VLANs and strict Layer 3 firewall allowlists.
+  2. **Upgrade Frameworks, AI Tooling &amp; TLS Libraries:** Update **Django** to **`6.1.4`**, **`6.0.11`**, or **`5.2.20`**; **Docker Sandboxes** to **`0.55.0+`** (and rotate any AI API keys used on affected sandboxes); **MCP Gateway** to **`0.43.1+`**; and **OpenSSL** to **`4.1.1`**, **`4.0.4`**, or **`3.5.10`**.
+  3. **Roll Out Firmware &amp; Mobile OS Updates:** Apply OEM UEFI/BIOS updates addressing EDK II **`CVE-2026-97631`**, disable unused PXE network booting on endpoints, enforce Android security patch level **`2026-12-01+`**, and keep iOS updated against active zero-click browser exploit kits.
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-12-02 | 🇺🇸 US / 🌐 Global] Osaic Wealth 3.3M Breach, Foxconn <code>WhiteArmor</code> Extortion, Canada <code>NEXCOL</code>, <code>pCloud Pass</code> Vault Update &amp; AI Attacks</strong></summary>
+
+* **Incident Overview:** Between December 1 and December 2, 2026, BleepingComputer and The Hacker News reported major U.S. financial, global manufacturing, government export-control, and AI-driven intrusion disclosures:
+  * **Osaic Wealth 3.3M-Record Breach (Disclosed Dec 2):** U.S. broker-dealer and investment adviser **Osaic Wealth** disclosed to the Texas Attorney General that unauthorized actors accessed internal systems between November 1 and November 9, 2026, impacting **3,336,120 individuals** and exposing names, **Social Security numbers (SSNs)**, financial account numbers, phone numbers, emails, and card/financial metadata.
+  * **Foxconn Server Breach &amp; `WhiteArmor` Extortion (Confirmed Dec 2):** Electronics manufacturing giant **Foxconn** confirmed unauthorized access to internal servers after extortion group **WhiteArmor** claimed theft of tens of gigabytes (up to 55 GB / 30,120 files) of employee records (including Chinese national IDs), recruitment files, supplier data, and factory access logs under a $15 million Bitcoin demand. Foxconn stated systems were patched with no file encryption or operational impact.
+  * **Global Affairs Canada `NEXCOL` Breach &amp; `pCloud Pass` Encrypted Vault Update (Dec 1–2):** Canada confirmed an AI-assisted multi-week breach of its **New Export Controls Online (`NEXCOL`)** military/strategic export-permit portal, compromising **~125,000 documents** affecting **~4,600 individuals and organizations**. Separately, **pCloud** updated users on Dec 2 confirming attackers in the Nov 27 **pCloud Pass** intrusion accessed **fully encrypted copies of user password vaults** alongside emails, creating offline brute-force risk for weak master passwords.
+  * **Autonomous AI Intrusion Campaigns — Perplexity &amp; ISP `CyberStrikeAI` (Disclosed Dec 1–2):** **Perplexity** disclosed fending off a two-week autonomous AI hacking campaign (`Cairn`-style Kali containers peaking at ~48,000 requests in 13 minutes across ~40 disposable accounts and 290 proxy IPs) seeking AWS Bedrock credentials—uncovering two other breached firms on attacker staging infrastructure—while **Microsoft** detailed a **`CyberStrikeAI`** Linux intrusion that queried an ISP's subscriber database in **7 minutes** and deployed webshells across three peer servers in **13 minutes** (alongside `Rhysida` affiliates abusing `OpenCode` and ESET-tracked `TZRat` Android screen-streaming malware).
+* **Solution / Remediation:**
+  1. **Protect Financial &amp; Password-Manager Identities (`Osaic` / `pCloud Pass`):** Place credit freezes and fraud alerts for impacted Osaic Wealth customers; for **pCloud Pass**, immediately upgrade master passwords to unique, high-entropy passphrases (20+ characters) and rotate sensitive vault credentials if an older/weak master password was in use.
+  2. **Defend Cloud &amp; Linux Environments Against Machine-Speed AI Agents (`Perplexity` / `CyberStrikeAI`):** Replace static cloud/Bedrock API keys with short-lived IAM/STS tokens, enforce hardware FIDO2 MFA, tighten outbound egress filtering, and deploy automated EDR/WAF rate-limiting capable of containing sub-minute reconnaissance and webshell drops.
+  3. **Harden Export-Control &amp; Manufacturing Servers (`NEXCOL` / `Foxconn`):** Restrict government permit portals and factory/HR servers behind zero-trust network access, patch exposed web entry points immediately, and verify integrity of supplier and factory access logs.
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-12-02 | 🇪🇺 EU] French Bank <code>BRED Banque Populaire</code> Cyberattack, German <code>INIT Cloud</code> / <code>Deutschlandticket</code> Outage &amp; EU Energy Security Overhaul</strong></summary>
+
+* **Incident Overview:** Between December 1 and December 2, 2026, major European banking, public-transit infrastructure, and critical-infrastructure policy developments unfolded:
+  * **BRED Banque Populaire Cyberattack &amp; Service Suspension (Hit Dec 1 / Confirmed Dec 2):** French cooperative bank **BRED Banque Populaire** (BPCE Group) suffered a December 1 cyberattack resulting in a localized data leak (affecting under 3% of customers), prompting the bank to preemptively suspend its online banking portal, mobile app, and select transaction channels while filing with France's **CNIL** (initial checks showed no fraudulent transactions or financial losses).
+  * **Germany `INIT Cloud Solutions` / `Deutschlandticket` Transit Disruption (Confirmed Dec 1–2):** Following IT irregularities detected November 25, German transit cloud provider **INIT Cloud Solutions GmbH** confirmed a security incident causing a multi-day disruption across **Deutschlandticket**, *HandyTicket Deutschland*, and regional mobility apps (affecting Berlin-Brandenburg, Bielefeld, Dresden, and others), leaving commuters unable to buy, renew, or display mobile transit passes during the December 1 monthly cycle.
+  * **EU Energy Security Framework Revision &amp; CERT-EU Cold-Chain Brief (Dec 1–2):** Following **CERT-EU**'s December 1 threat brief highlighting the autumn wave of Iranian-linked (`IRGC` / `Shahid Kaveh`) OT/ICS refrigeration sabotage campaigns across Europe, the **European Commission** proposed an overhaul of the **EU Energy Security Framework** on December 2 to reinforce critical energy installations against hybrid threats, physical sabotage, and cyberattacks.
+* **Solution / Remediation:**
+  1. **Build Offline Resilience Into Public-Transit Ticketing (`Deutschlandticket` Lesson):** Cache cryptographically signed pass tokens locally on mobile devices and maintain standardized offline inspection/grace-period protocols so cloud outages do not strand commuters.
+  2. **Segregate Banking Digital Channels From Core Ledger Rails (`BRED`):** Isolate customer-facing web/mobile banking tiers from core settlement systems with rapid kill-switches, and alert potentially affected customers against bank-impersonation fraud.
+  3. **Accelerate NIS2 &amp; EU Energy Security OT/ICS Hardening:** Air-gap industrial control systems (energy, cold-chain, transit telemetry) from public networks, enforce hardware MFA on vendor maintenance tunnels, and run regular hybrid-sabotage recovery drills.
+
+</details>
 
 <details markdown="1">
 <summary><strong>[2026-11-30 | 🇰🇷 KR] Korea Post ePOST (<code>인터넷우체국</code>) 730K-Record Breach, KRX <code>KIND</code> Malware Leak, KT Skylife &amp; Flybit Actions</strong></summary>
