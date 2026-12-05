@@ -1,12 +1,79 @@
 ---
 title: "Is Our Company Secure? - Recent Cyber Attacks Follow-up"
 date: 2026-11-18
-last_modified_at: 2026-12-03
+last_modified_at: 2026-12-05
 categories: [Security]
 tags: [cybersecurity, threat-intelligence, vulnerability, incident-response, secops]     # TAG names should always be lowercase
 comments: true
 mermaid: true
 ---
+
+<details markdown="1">
+<summary><strong>[2026-12-04 | 🇰🇷 KR] JeolseRobot (<code>절세로봇</code>) 11-Month Breach, Cashwalk &amp; <code>Trost</code> (<code>트로스트</code>) Sensitive Leaks, Hyosung FMS, Welcome Payments &amp; <code>E9Pay</code></strong></summary>
+
+* **Incident Overview:** Between December 3 and December 4, 2026, BoanNews and DailySecu reported a wave of domestic tax-tech, digital-health, payment-gateway, and B2B SaaS breaches across South Korea:
+  * **JeolseRobot (`절세로봇`) 11-Month Server Intrusion (Disclosed Dec 4):** Tax-management platform JeolseRobot disclosed that an external attacker maintained unauthorized access to its production server for approximately **11 months** (December 2025–November 2026), potentially exposing names, contact details, and—depending on user-registered fields—**Resident Registration Numbers (RRNs)**, **Hometax passwords**, business credit card numbers, and bank account numbers. The company reported the incident to KISA and the PIPC.
+  * **Cashwalk (`캐시워크`) &amp; Trost (`트로스트`) Breaches (Reported Dec 4):** Health-reward app **Cashwalk** suffered a brute-force compromise of an administrator account, exposing **17 users'** PII (IDs, member codes, nicknames, birth dates, height/weight, SNS IDs) alongside active **authentication tokens**. Simultaneously, affiliate mobile mental-health counseling platform **Trost** confirmed a breach exposing sensitive user identities together with **psychiatric treatment history, counselor notes, and emotion diaries**. Both services blocked unauthorized access, invalidated active tokens, and filed regulatory notifications.
+  * **Hyosung FMS (`효성에프엠에스`), Welcome Payments (`웰컴페이먼츠`) &amp; E9Pay (`이나인페이`) Updates (Dec 3–4):** Auto-debit/CMS provider **Hyosung FMS** confirmed unauthorized internal access via exposed external-integration credentials, leaking customer PII alongside partial/masked bank account and credit card numbers. PG vendor **Welcome Payments** issued its 4th breach notice (Dec 3 / reported Dec 4) confirming masked card numbers were additionally leaked for **35 of 1,327 victims** (in addition to previously disclosed **billing keys**, TIDs, and order details; CVC/PIN unaffected). Remittance firm **E9Pay**—which postponed its December KOSDAQ IPO following a ~2.5 billion KRW unauthorized-transfer hack—confirmed in a 2nd notice that **407 PII records belonging to 258 customers** were leaked.
+  * **Spectra (`스펙트라`) &amp; Douzone Spillover (`새빛회계법인`) (Dec 3–4):** Enterprise AI/customer-counseling SaaS provider **Spectra** (serving 400+ client companies) disclosed compromises of internal and subscription servers potentially exposing client contact emails, while **Saebit Accounting (`새빛회계법인`)** confirmed **3 PII records** were leaked via the Douzone Bizon ERP/backup spillover (Dec 4). *(Separately, KISA/MSIT's 2026 H2 Cyber Crisis Simulation report noted AI red-team agents found an average of **6.9 vulnerabilities per company**—2.1x higher than manual testing's 3.3.)*
+* **Solution / Remediation:**
+  1. **Revoke Exposed Credentials &amp; Invalidate Sessions Immediately (`JeolseRobot` / `Cashwalk` / `Trost`):** Force immediate password resets on **Hometax** and any reused business accounts, reissue compromised corporate cards, enforce hardware FIDO2 MFA and strict brute-force lockouts on all admin portals, and globally invalidate/rotate OAuth and session tokens after any admin-tier incident.
+  2. **Secure Payment-Gateway Integrations &amp; Billing Keys (`Hyosung FMS` / `Welcome Payments` / `E9Pay`):** Rotate all external CMS/PG API integration secrets, audit automated billing-key usage for anomalous recurring charges, and segregate settlement/card-metadata stores from merchant admin interfaces.
+  3. **Audit B2B Counseling &amp; Accounting Vendors (`Spectra` / `Douzone`):** Inventory third-party SaaS vendors holding client contact lists or tax records, minimize retention of sensitive medical/counseling notes and RRNs, and monitor employees and customers for tax-refund, billing, or counseling-themed phishing.
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-12-04 | 🇺🇸 US / 🇰🇷 KR / 🌐 Global] CISA KEV (Azure APIM, <code>PingIDM</code>, Acronis), Linux <code>NFS2ROOT</code> &amp; Netfilter Bypass, TeamCity &amp; <code>CODESYS</code> PLC RCE</strong></summary>
+
+* **Advisory Overview:** Between December 3 and December 4, 2026, **US CISA**, **KISA (KrCERT/CC)**, and security researchers issued emergency alerts covering actively exploited cloud/IAM flaws, decades-old Linux kernel bugs, CI/CD hijacking, and unauthenticated industrial controller RCE:
+  * **US CISA KEV Additions (Dec 3–4 under BOD 26-04):**
+    * **Microsoft Azure API Management (`CVE-2026-139934`, CVSS 9.8 Critical — Added Dec 4):** Incorrect authorization in **Classic** APIM tiers allows unauthenticated remote attackers to execute administrative operations and access secrets management.
+    * **Ping Identity `PingIDM` (`CVE-2026-80325` &amp; `CVE-2026-80326`, CVSS 9.3 — Added Dec 4, Due Dec 7):** Policy-object permission and managed-object copy flaws allowing authenticated/low-privileged users to execute arbitrary scripts on the IDM server or bypass field-level access controls.
+    * **Acronis Backup Plugin for cPanel/WHM &amp; Plesk (`CVE-2026-87887`, CVSS 7.5 — Added Dec 3, Due Dec 17):** Improper authorization allowing unauthenticated remote retrieval of sensitive backup configuration and credential data.
+  * **Linux Kernel `NFS2ROOT` (`CVE-2026-99362`, CVSS 9.8) &amp; Netfilter Firewall Bypass (`CVE-2026-139281`, CVSS 9.1) (Dec 3–4):**
+    * **`CVE-2026-99362` (`NFS2ROOT`):** A 12-year-old heap out-of-bounds write in `nfsd` (NFSv4.1/4.2 `SEQUENCE` reply caching) allows unauthenticated remote attackers to achieve **`root` RCE** or DoS over TCP port `2049`.
+    * **`CVE-2026-139281`:** A 21-year-old `u8` byte-offset truncation bug in `nf_conntrack_reasm.c` allows crafted IPv6 packets with long extension headers to bypass Linux Netfilter stateful firewall rules.
+  * **CODESYS Control PLC RCE (`CVE-2026-127148`, CVSS 9.8), JetBrains TeamCity (`CVE-2026-136858`, CVSS 9.1 — Actively Exploited), `vBulletin2Shell` (`CVE-2026-137330`, CVSS 9.3) &amp; M365 Copilot `"ReLeak"` (Dec 3–4):**
+    * **CODESYS Control Runtime (`CVE-2026-127148`):** Unauthenticated OOB write in `CmpChannelMgr` lets network attackers execute code and take over industrial PLC controllers without a password.
+    * **JetBrains TeamCity On-Premises (`CVE-2026-136858`):** Actively exploited within a day of disclosure to impersonate trusted build agents, hijack builds, and steal CI/CD secrets.
+    * **vBulletin (`CVE-2026-137330`):** Single-request unauthenticated PHP object injection via `[ATTACH=CONFIG]` BBCode rendering.
+    * **Microsoft 365 Copilot `"ReLeak"` (Disclosed Dec 3–4):** Cato AI Labs revealed three zero-click prompt-injection data-exfiltration chains (`CVE-2026-78501`, `CVE-2026-124132`, `CVE-2026-124115`) triggered by unread emails; Microsoft confirmed all three were patched server-side between September 17 and November 15, 2026.
+* **Solution / Remediation:**
+  1. **Remediate CISA KEV Targets &amp; Rotate Cloud/Backup Secrets:** Verify **Azure APIM** Classic instances and rotate all secrets/keys managed within APIM; upgrade **PingIDM** to **`8.1.2`**, **`8.0.3`**, or **`7.5.4`** (**and apply the required manual configuration update** per `PingIDM-SECADV202607` before Dec 7); update **Acronis Backup** for cPanel/WHM to **`1.9.3.1031`** (downgrading from `1.9.4` to patched `1.9.3` if needed) and for Plesk to **`1.8.12.659+`** by Dec 17.
+  2. **Patch Linux Kernels &amp; Block Exposed `2049/TCP`:** Upgrade Linux kernels to **`7.3.2+`**, **`6.18.61+`**, **`6.12.117+`**, **`6.6.163+`**, **`6.1.193+`**, **`5.15.226+`**, or **`5.10.275+`** (or distro-backported security kernels fixing `CVE-2026-99362` and `CVE-2026-139281`), and block NFS (`2049/TCP`) from untrusted networks.
+  3. **Update CI/CD, OT/ICS Runtimes &amp; Forums:** Upgrade **TeamCity On-Premises** to **`2026.1.7+`**, **`2026.2.3+`**, or **`2026.3+`** (or install the security patch plugin on `2021.2+`) and rotate CI/CD secrets; patch **CODESYS Control** to **`3.5.22.50+`** (`3.x`) or **`4.24.0.0+`** (`4.x`) behind strict OT segmentation; and update **vBulletin** to **`6.2.2 PL1`**, **`6.2.3 PL1`**, or **`6.2.4 PL1+`**.
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-12-04 | 🇺🇸 US / 🌐 Global] DoorDash AI-Assisted Breach, <code>G.SKILL</code> (<code>gskill.cfd</code>) Supply-Chain Backdoor, Accenture <code>INC</code> Claim, Entra ID Device-Code Phishing &amp; Malicious MCP Servers</strong></summary>
+
+* **Incident Overview:** Between December 3 and December 4, 2026, BleepingComputer, The Hacker News, and threat researchers reported major consumer-platform, hardware-driver supply-chain, identity-phishing, and AI-ecosystem attacks:
+  * **DoorDash AI-Assisted Data Breach (Disclosed Dec 3–4):** DoorDash confirmed that threat actors used automated **AI tools** between October 22 and November 25, 2026 to exploit a vulnerability and scrape customer contact data (names, email addresses, phone numbers, and delivery addresses across the US, Canada, Australia, and New Zealand) along with delivery counts and first-delivery dates for a subset of Dashers (passwords, bank accounts, payment cards, and government IDs were unaffected).
+  * **G.SKILL Website Compromise &amp; `gskill.cfd` Backdoor (Reported Dec 4):** Hardware manufacturer **G.SKILL**'s official website (`gskill.com`) was compromised to redirect RGB lighting-control and peripheral utility downloads to a malicious domain (`gskill.cfd`), delivering oversized `.msi`/ZIP payloads containing a persistent Windows backdoor/loader (HijackLoader).
+  * **Accenture `INC Ransom` Extortion Claim (Reported Dec 3):** Ransomware gang **INC Ransom** listed global consultancy **Accenture** on its leak site claiming theft of **35 GB** of internal and client-service files; Accenture confirmed the incident was isolated to a **single client service-delivery environment** with no wider operational disruption.
+  * **Entra ID Device-Code Phishing (305 Orgs) &amp; Malicious GitHub MCP Servers (Dec 3–4):** Huntress disclosed a widespread Microsoft Entra ID device-code phishing campaign (using fake NDA lures) that registered **468 rogue Windows devices across 305 organizations**, generating persistent **Primary Refresh Tokens (PRTs)** surviving password resets to access Exchange, OneDrive, and SharePoint. Separately, Apiiro uncovered malicious GitHub **Model Context Protocol (MCP)** servers (masquerading as `Lighter` and `Aster` crypto tools) targeting **Claude** and **Cursor** developers with Windows info-stealers and clipboard hijackers.
+* **Solution / Remediation:**
+  1. **Contain Entra ID Device-Code &amp; PRT Persistence:** Restrict or block the OAuth 2.0 device-authorization grant flow via Conditional Access where unneeded, require compliant/managed devices, audit Entra ID for unfamiliar newly registered Windows devices, and **revoke user refresh tokens/sessions**—do not rely solely on password resets.
+  2. **Audit `G.SKILL` Downloads &amp; Enforce Software Integrity:** Do not run installers fetched from `gskill.cfd` or unverified `gskill.com` mirrors; verify publisher signatures/hashes before execution and treat affected Windows hosts as compromised (re-image and rotate credentials).
+  3. **Gate AI Coding Extensions (`MCP`) &amp; Harden Scraping Surfaces:** Maintain an internal allowlist for MCP servers used with Claude/Cursor/Cline (sandboxing local execution and blocking untrusted GitHub repos), deploy adaptive bot/rate-limiting controls against AI-speed data scraping (`DoorDash`), and warn customers/Dashers of delivery-themed phishing.
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-12-04 | 🇪🇺 EU / 🇬🇧 UK] Port of Rotterdam Cyberattack, Poland Wojkowice Wastewater OT/ICS Intrusion &amp; UK Public-Sector / CNI Ransomware Payment Ban</strong></summary>
+
+* **Incident Overview:** Between December 3 and December 4, 2026, major European port-infrastructure, municipal OT/ICS, and national cyber-resilience developments emerged:
+  * **Port of Rotterdam Authority Cyberattack (Disclosed Dec 3–4):** Europe's largest seaport operator confirmed an internal cyberattack exposing employee personal data—including names, job titles, business email addresses, and business phone numbers—while emphasizing that shipping traffic, terminal operations, and customer/third-party data remained unaffected.
+  * **Poland Wojkowice Wastewater Facility OT/ICS Intrusion (Confirmed Dec 3):** Poland's Central Bureau for Combating Cybercrime (**`CBZC`**) confirmed that a pro-Russian hacking group remotely accessed and **altered operational machinery settings** at a wastewater treatment plant in **Wojkowice**; rapid intervention prevented service disruption amid heightened hybrid cyber-sabotage targeting Polish water and energy infrastructure.
+  * **UK Ransomware Payment Ban &amp; 72-Hour Mandatory Reporting (Announced Dec 3–4):** Ahead of its *National Cyber Action Plan*, the UK government unveiled legislation banning **public-sector bodies and critical national infrastructure (CNI)**—including hospitals, schools, local councils, power stations, and transport hubs—from paying ransomware demands, paired with mandatory **72-hour ransomware reporting** for medium and large private firms. *(Separately, Germany's Digital Ministry reported on Dec 4 that cyberattacks now inflict **€100B+ annually** on German industry, while the European Commission confirmed a Dec 3 internal Outlook/SharePoint outage stemmed from routine maintenance rather than an attack.)*
+* **Solution / Remediation:**
+  1. **Eliminate Remote Exposure on Municipal Water &amp; Port OT/ICS (`Wojkowice` Lesson):** Remove direct internet exposure from PLC/SCADA and wastewater telemetry interfaces, enforce phishing-resistant MFA and jump-hosts for remote maintenance, and configure out-of-band physical safety interlocks and anomaly alarms on setpoint changes.
+  2. **Prepare for UK CNI No-Ransom &amp; 72-Hour Reporting Mandates:** Build immutable, air-gapped recovery pipelines capable of restoring critical operations without paying ransom, pre-stage 72-hour incident-reporting playbooks, and conduct offline continuity exercises across hospitals, utilities, and councils.
+  3. **Defend Port &amp; Maritime Staff Against Spear-Phishing (`Port of Rotterdam`):** Alert employees whose business titles, emails, and phone numbers were exposed to expect targeted BEC, vendor-impersonation, and credential-harvesting lures, and enforce FIDO2 MFA across internal corporate directories.
+
+</details>
 
 <details markdown="1">
 <summary><strong>[2026-12-02 | 🇰🇷 KR] NC Dinos Access-Key Breach, <code>t'order</code> (<code>티오더</code>) Restaurant SaaS Leak &amp; <code>Goodoc</code> / Hanwha Connect Disclosures</strong></summary>
