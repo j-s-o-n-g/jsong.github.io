@@ -1,12 +1,69 @@
 ---
 title: "Is Our Company Secure? - Recent Cyber Attacks Follow-up"
 date: 2026-11-18
-last_modified_at: 2026-12-19
+last_modified_at: 2026-12-21
 categories: [Security]
 tags: [cybersecurity, threat-intelligence, vulnerability, incident-response, secops]     # TAG names should always be lowercase
 comments: true
 mermaid: true
 ---
+
+<details markdown="1">
+<summary><strong>[2026-12-21 | 🇪🇺 EU] <code>Sector16</code> OT/ICS Oil &amp; Grid Conspirator Sentenced, <code>Eurostar</code> Supplier Breach &amp; Belgium <code>FPS Finance</code> 600K Citizen Leak</strong></summary>
+
+* **Incident Overview:** Between December 19 and December 21, 2026, US/European authorities, *BleepingComputer*, rail operator **Eurostar**, and Belgium's **FPS Finance** disclosed OT/ICS prosecution milestones and major European passenger and taxpayer data breaches:
+  * **Russian `Sector16` Energy OT/ICS Conspirator Sentenced (Reported Dec 19–20):** A US federal court sentenced Russian national **Artem Vladimirovich Revenskii** (`Digit`) to **100 months in prison** for conspiring with Russian state-sponsored hacking group **`Sector16`** (Feb–Oct 2025) to target and disrupt **ICS/SCADA systems across critical oil, gas, and electrical grid infrastructure** in **France, Germany, Latvia, Ukraine, and the United States**.
+  * **`Eurostar` Third-Party Supplier Breach (Disclosed Dec 17–20 / Reported Dec 21):** Cross-border European high-speed rail operator **Eurostar** confirmed a cyberattack against a software application managed by an external IT supplier exposed passenger **names, email addresses, phone numbers, dates of birth, travel dates, routes, booking references, and seat numbers** (core rail operations, payment cards, passport details, and account passwords were unaffected).
+  * **Belgium `FPS Finance` 600K Taxpayer Breach (Disclosed Dec 18 / Citizen Notices Dec 21):** Belgium's Federal Public Service (**FPS Finance**) disclosed a breach exposing personal data of **~600,000 citizens** (~5% of Belgium's population)—primarily names and postal codes linked to national register numbers already held by attackers, plus **residential addresses and IBAN bank account numbers** for a pre-mid-2020 cohort of **~27,000** individuals.
+* **Solution / Remediation:**
+  1. **Harden Energy ICS/SCADA Remote Access (`Sector16`):** Remove SCADA/HMI and telemetry gateways from direct internet exposure, enforce hardware-token MFA and strict allowlisting on vendor maintenance jump hosts, and monitor OT/IT boundaries for anomalous protocol traffic.
+  2. **Constrain Rail &amp; Public-Sector Supplier Data (`Eurostar` / `FPS Finance`):** Strip non-essential PII (such as DOBs and legacy IBAN records) from external SaaS/supplier booking tools, enforce contractual data-retention purges on pre-2020 archives, and warn travelers and taxpayers against targeted phishing.
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-12-20 | 🇰🇷 KR] KHNP (<code>한수원</code>) 17K &amp; <code>K-water</code> 15.6K Breaches, <code>Kyobo Book</code> 42-Society Leak, <code>SNU TEPS</code>, <code>Woongjin</code>/<code>NHN Cloud</code> Expansions, <code>Webzen</code> &amp; <code>Fanbox</code></strong></summary>
+
+* **Incident &amp; Advisory Overview:** Between December 19 and December 20, 2026 (alongside late Dec 18 disclosures), BoanNews, DailySecu, KISA, and Korean public utilities/enterprises reported a wave of public-utility procurement intrusions, academic/e-commerce plaintext-password leaks, major breach scope revisions, and an AI-driven corporate hacking surge:
+  * **Korea Hydro &amp; Nuclear Power (`한국수력원자력` / KHNP) &amp; `K-water` (`한국수자원공사`) Procurement Breaches (Disclosed Dec 18–20):**
+    * **KHNP (Disclosed Dec 20):** Attackers exploited an authentication flaw in KHNP's internet-facing **electronic procurement / qualified-supplier portal (`전자조달시스템`)** on **December 12** (~08:43 KST; detected **December 17** during a government-requested audit), exposing **16,993** current and former employees' **names, employee IDs, departments, and internal extensions** (plus personal phone numbers for ~7 staff). RRNs, supplier records, and nuclear tech data were untouched, and **nuclear reactor control networks remain physically air-gapped**.
+    * **K-water (Disclosed Dec 18–19):** Confirmed **15,602** victims across **electronic procurement (`7,173` — names, mobile numbers, `85` RRNs, DOBs, seals, signatures, emails, addresses)** and **internal HR (`8,429` — names, employee IDs, ranks, office phone/email)**, plus suspected exposure of **~1,000** municipal waterworks (`지방상수도`) customers.
+  * **Kyobo Book (`교보문고`) 42-Society Academic Portal &amp; `SNU TEPS` (`서울대 텝스`) Breaches (Disclosed Dec 19):**
+    * **Kyobo Book Academic Service:** Outsourced academic-society hosting platform intrusion (detected Dec 9, confirmed Dec 16, KISA/PIPC reported Dec 17–18, notices posted Dec 19) impacted **42+ academic societies** (including the Korean Archaeological Society `한국고고학회`), leaking **11 fields** including member IDs, DOBs, contacts, paper-submission IDs, encrypted passwords, and **plaintext passwords** for some users (Kyobo's main bookstore DB unaffected).
+    * **SNU TEPS Council:** Unauthorized external access (Dec 14–16, detected Dec 17, disclosed Dec 19) exposed **6 fields** (ID, name, DOB, mobile number, registration date, internal UID), prompting temporary site closure and extension of the **414th TEPS exam** registration window.
+  * **Scope Escalations — `Woongjin ThinkBig` (16 Systems) &amp; `NHN Cloud` Notice Revision (Dec 19–20):**
+    * **Woongjin ThinkBig (`웅진씽크빅`):** Issued its **6th notice revision** late **December 19**, confirming **10 additional compromised systems/services** (**16 total** since Dec 3)—spanning under-14 **Woongjin Junior**, staff/teacher/book-curator HR records, and author/creator settlement portals exposing **encrypted RRNs, business registration numbers, bank accounts, and DI values** without disclosing total victim counts.
+    * **NHN Cloud (`NHN클라우드`):** Revised its Dec 6 Gwangju data-center notice on **December 19**, removing the earlier NVIDIA GPU driver attribution, citing unauthorized external access that exposed credentials and executed malicious scripts, and **confirming customer PII leakage** after tenant investigations.
+  * **`Fanbox` (`팬박스`) Plaintext Admin Leak, `Nimblebites Super-B` (`슈퍼비`), `Webzen MU Monarch`, `HancomWITH` (`한컴위드`) &amp; `Woori Bank` (`우리은행`) (Reported Dec 18–20):**
+    * **Fanbox:** A mobile product-search flaw let attackers steal an **admin account's plaintext password** and leak PII, orders, shipping addresses, and settlement/seller bank data for **all members** registered before Dec 3 (`15:03 KST`).
+    * **Nimblebites *Super-B* (`님블바이츠 슈퍼비`):** Dec 12–16 server intrusion exposed **crypto wallet addresses**, PG payment records, in-game chat logs, Steam/Epic IDs, and IPs for all accounts created through Dec 16.
+    * **Webzen (`웹젠`) *MU Monarch* (`뮤 모나크`):** Dec 17 intrusion on a vendor-managed operations server (detected Dec 18) potentially exposed character, level, login, and purchase records (phones, emails, and payment methods safe).
+    * **HancomWITH (`한컴위드`) &amp; Woori Bank (`우리은행`):** **HancomWITH** disclosed leaks from an unused email backup server (**25,903 records / ~25,072 individuals**, Nov 25–27) and homepage inquiries (**158 records**); **Woori Bank** (disclosed Dec 17) suffered an **AI-assisted hack** of an external affiliate-application portal exposing **14,175 records** (**13,437** employees, **738** applicants).
+  * **KISA `68` Large-Corp Surge &amp; KrCERT Advisories (Dec 18–20):** Lawmaker Hwang Jung-ah released KISA stats showing **68 large-enterprise breach reports** in Dec 1–15 (**9.7x** YoY; **92.6% / 63 cases** system hacking) alongside a planned **AI White-Hacker Legalization Act**, while **KISA KrCERT/CC** posted advisories for **Trellix**, **CISA KEV exploits**, **Budibase (`CVE-2026-152009`, CVSS 9.4)**, and **HPE iLO 7 (`CVE-2026-155714`–`155716`)**.
+* **Solution / Remediation:**
+  1. **Lock Down E-Procurement Auth &amp; Multi-Tenant Society/HR Portals (`한수원` / `수자원공사` / `교보문고` / `웹젠`):** Enforce phishing-resistant MFA and strict authorization checks on public e-procurement and outsourced vendor portals, eliminate all plaintext password storage immediately (`교보문고` / `팬박스`), and force password resets where credentials may have been reused.
+  2. **Audit Cloud/Backup &amp; Subsidiary Sprawl (`NHN클라우드` / `웅진씽크빅` / `한컴위드`):** Decommission or wipe unused email backup servers, run full-estate forensic sweeps before initial public disclosures to avoid staggered "split notices," and verify tenant isolation across shared cloud hosts.
+  3. **Warn Against Crypto, Exam &amp; Smishing Scams (`슈퍼비` / `텝스` / `우리은행`):** Advise *Super-B* players never to approve unknown wallet signature requests or share seed phrases, and warn utility employees, TEPS test-takers, and bank staff against targeted impersonation lures.
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-12-20 | 🇺🇸 US / 🌐 Global] CISA KEV <code>Acronis</code> cPanel/WHM LPE, <code>LiteLLM</code> 5 Proxy Flaws (CVSS 9.9), Project Zero Linux TCP <code>CVE-2026-98432</code> Escalation, Fake <code>Codex</code>/<code>Claude Code</code> GitHub Fixes &amp; <code>majica</code> 748.5K</strong></summary>
+
+* **Incident &amp; Advisory Overview:** Between December 18 and December 20, 2026, **US CISA**, *BleepingComputer*, *The Hacker News*, **Google Project Zero**, and **BerriAI** reported newly cataloged hosting-plugin exploits, critical AI-gateway flaws, a major Linux kernel exploitability escalation, developer-targeted GitHub malware, and large-scale consumer breaches:
+  * **CISA KEV Additions — `Acronis Backup` Plugin for cPanel &amp; WHM (`CVE-2026-152070` &amp; `CVE-2026-152079`, CVSS 8.8 — Added Dec 18 / Alerted Dec 19–20):** CISA added two actively exploited flaws in the **Linux Acronis Backup plugin for cPanel &amp; WHM** (improper authorization in system log collection and OS command injection) enabling **local privilege escalation** on shared hosting servers; fixed in **`1.9.3.1039 (HF5)` / `1.9.3.1040 (HF6)`**.
+  * **`LiteLLM` AI Gateway — 5 High/Critical Proxy Flaws (Disclosed Dec 18 / Reported Dec 19–20):** **BerriAI** patched five vulnerabilities in the **LiteLLM** proxy, led by **`GHSA-6g5v-v6mm-qqfv` (CVSS 9.9)** mixed-case `Content-Type` header bypass allowing any virtual-key holder to leak `LITELLM_MASTER_KEY`, DB URLs, and OpenAI/Anthropic API keys; **`GHSA-pr9m-xfj5-j534` (CVSS 9.8)** unauthenticated spend-log injection; **`GHSA-w3rf-r5cc-8jcg` (CVSS 8.8)** admin creation + guardrail RCE; **`GHSA-9wxp-g93x-vmcv` (CVSS 8.2)** budget-exhaustion DoS; and **`GHSA-p8hg-wgxh-3m7x` (CVSS 7.5)** MCP OAuth SSRF.
+  * **Google Project Zero Proves Linux Kernel `CVE-2026-98432` (CVSS 9.8) Works Without MPTCP (Dec 19–20):** Researcher **Jann Horn** demonstrated in lab testing that the critical Linux IPv4 TCP use-after-free flaw (`CVE-2026-98432`) can be triggered over a **single ordinary TCP connection via IP fragmentation even when Multipath TCP (MPTCP) is disabled**, invalidating earlier MPTCP-disabled workarounds.
+  * **Fake "Fixes" in OpenAI `Codex` &amp; Anthropic `Claude Code` GitHub Issues (*BleepingComputer*, Dec 19):** Threat actors operated **36 newly created GitHub accounts** to post **~50 AI-tailored "fix" comments** across **45 developer repositories** (*OpenAI Codex*, *Claude Code*, *Bambu Studio*, *v2rayN*), tricking users into running a PowerShell one-liner that constructs `syslog[.]sbs` and drops trojanized `runtime.exe`.
+  * **Fake `Meta Muse` App Store Apps, `Candiru` WeChat Zero-Click &amp; Japan `majica` 748.5K Leak (Dec 18–20):**
+    * **Fake `Meta Muse` iOS Apps:** Fraudulent apps passed Apple App Store review before remotely enabling Facebook phishing prompts that steal **live 2FA-authenticated session tokens** (apps removed by Apple).
+    * **Candiru `WeChat` Zero-Click (Citizen Lab):** Exposed a 6-vulnerability mercenary spyware chain executing code on Android **WeChat/Weixin** via weaponized friend requests with zero user interaction.
+    * **PPIH / Don Quijote `majica` (Disclosed Dec 18 / Reported Dec 20):** Intrusion on Japan's `majica` e-money inquiry/campaign servers exposed **748,515 records**—including **1,212 VISA prepaid card numbers**, **582 bank accounts**, **547 credit card numbers** (no expiry/CVC), and **169 passport numbers** (no photos)—alongside **645** business-partner contacts.
+* **Solution / Remediation:**
+  1. **Patch `Acronis` Hosting Plugins, `LiteLLM` Proxies &amp; Linux Kernels Immediately:** Upgrade **Acronis Backup for cPanel/WHM** to **`1.9.3.1039 (HF5)` / `1.9.3.1040 (HF6)`** (temporarily downgrade `1.9.4` to patched `1.9.3` if needed) and inspect backup pre/post-commands; upgrade **LiteLLM** to **`1.108.33`, `1.112.9`, `1.113.7`, or `1.114.1+`** and rotate `LITELLM_MASTER_KEY` and all stored LLM provider keys; and apply distribution **Linux kernel updates (`CVE-2026-98432`) and reboot** rather than relying on MPTCP disablement.
+  2. **Block GitHub Issue-Paste Malware &amp; App-Store Token Theft:** Train engineers never to run shell commands from untrusted GitHub issue replies (treat any host that ran the `syslog[.]sbs` PowerShell loader as compromised and rotate all keys from a clean device); revoke suspicious Meta/Facebook active sessions and review connected apps.
+
+</details>
 
 <details markdown="1">
 <summary><strong>[2026-12-18 | 🇰🇷 KR] POSCO E&amp;C <code>The Sharp</code>, Savings Banks Federation &amp; <code>Sangsangin Plus</code> PINs, Dongsung Pharm Ransomware, <code>PSK Holdings</code> &amp; Pan-Gov Overhaul</strong></summary>
