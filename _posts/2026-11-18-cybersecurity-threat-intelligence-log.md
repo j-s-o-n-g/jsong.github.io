@@ -1,12 +1,69 @@
 ---
 title: "Is Our Company Secure? - Recent Cyber Attacks Follow-up"
 date: 2026-11-18
-last_modified_at: 2026-12-21
+last_modified_at: 2026-12-23
 categories: [Security]
 tags: [cybersecurity, threat-intelligence, vulnerability, incident-response, secops]     # TAG names should always be lowercase
 comments: true
 mermaid: true
 ---
+
+<details markdown="1">
+<summary><strong>[2026-12-23 | 🇰🇷 KR] <code>Rolex Korea</code> Customer Leak, <code>Secta9ine</code> 14-Field Expansion, <code>Upstage</code> Console, <code>MYPOOL</code>, KrCERT <code>Node.js</code>/<code>Keycloak</code> &amp; National Council</strong></summary>
+
+* **Incident &amp; Advisory Overview:** Between December 21 and December 23, 2026, BoanNews, DailySecu, KISA KrCERT/CC, and South Korean authorities reported domestic customer-data disclosures across luxury retail, payment processing, AI, and edtech alongside critical runtime/IAM advisories and national cyber-defense initiatives:
+  * **`Rolex` (`롤렉스` / `한국로렉스`) Swiss HQ Breach Impacting Korean Customers (Korea SMS Notice Dec 22):** Unauthorized external access to **Rolex SA** IT systems in Switzerland in early December exposed global customer records. Following overseas notices starting December 18, **Rolex Korea** sent SMS breach alerts to domestic customers on **December 22** and notified **PIPC**, confirming exposure of **names, dates of birth, phone numbers, residential addresses, and email addresses** (passwords, bank accounts, and payment details unaffected).
+  * **SPC `Secta9ine` (`섹타나인`) PG Breach Scope Expansion (Confirmed Dec 20 / Notice Dec 21 / Reported Dec 22):** Forensic investigation into the November 6 merchant-administrator account compromise confirmed **14 expanded PII fields**—adding **Resident Registration Numbers (RRNs), unique identifiers, bank account numbers, DOBs, mobile numbers, email/landline contacts, IP addresses, residential addresses, merchant account passwords, and card expiration dates** (total victim count undisclosed; card PINs and CVCs unconfirmed).
+  * **`Upstage` (`업스테이지`) Developer Console &amp; `MYPOOL` (`마이풀` / Ekaice) Breaches (Reported Dec 22–23):**
+    * **Upstage:** Attackers breached an internal operations site on December 11 (detected December 15, reported December 22) to query internal operational logs affecting **~1% of Upstage Console** API-portal users—exposing **emails, billing records, member IDs, affiliations, and credit card last-4 digits plus expiry dates** (RRNs, passwords, CVCs, and LLM/foundation-model systems unaffected).
+    * **MYPOOL (`마이풀` / `이카이스`):** Reported December 23 (following a December 17 notice after December 16 detection—**71 days** after October 6–7 forged-login admin access and October 15–30 lecture-search flaw exploitation), exposing **names, emails, mobile numbers, affiliations**, and for subsets **passwords, login tokens, SNS login links, and learning records**.
+  * **KISA KrCERT/CC Advisories &amp; National `Hacker Neutralization Council` (`해커 무력화 협의체`) Launch (Dec 21–22):**
+    * **KrCERT/CC Security Notices (Dec 21–22):** Issued urgent patch alerts for **Node.js `26.15.1`** (`CVE-2026-143945`, CVSS 9.8 V8 `JSON.parse()` UAF RCE unaffected by `try/catch`), **Keycloak `26.8.3` / `26.8.4`** (`CVE-2026-127227`, CVSS 9.6 external identity-broker auth bypass, plus `CVE-2026-118425`, `CVE-2026-125652`, `CVE-2026-143801`), **VMware**, **F5**, **Ascensio System**, and the **December 22 CISA KEV update**—alongside a December 21 analysis report on **`Obsoft`** double-extortion ransomware.
+    * **Inter-Agency Response:** South Korea's Office of National Security launched the 12-agency **Hacker Neutralization Council** on **December 21** (operationalizing the Dec 18 pan-government overhaul to track hackers, block attack infrastructure, and freeze illicit proceeds), followed **December 22** by introduction of the **AI White-Hacker Legalization Act** amending the Network Act.
+* **Solution / Remediation:**
+  1. **Patch `Node.js 26.x` &amp; `Keycloak` Immediately:** Upgrade **Node.js `26.x`** runtimes to **`26.15.1+`** and restart services (`CVE-2026-143945`); upgrade **Keycloak** to **`26.8.4+`** (or supported Red Hat backports) and audit external identity-broker realm sessions for anomalous admin logins (`CVE-2026-127227`).
+  2. **Scrub PII/Payment Metadata from Internal Ops Logs &amp; Rotate Tokens (`업스테이지` / `섹타나인` / `마이풀`):** Enforce automated log redaction/tokenization so card metadata and PII never persist in internal operational logs, mandate phishing-resistant MFA on merchant/admin portals, and invalidate all leaked **MYPOOL** login tokens and reused passwords.
+  3. **Protect Luxury &amp; PG Customers Against Targeted Phishing (`롤렉스` / `섹타나인`):** Warn customers against impersonation SMS/emails citing order verification, boutique pickups, or PG refund checks, and monitor for identity theft where RRNs and bank accounts were exposed.
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-12-23 | 🇺🇸 US / 🌐 Global] CISA KEV Apple <code>CVE-2026-145459</code> &amp; <code>ServiceNow</code>, <code>Ivanti Cloud ITSM</code> / <code>Storm-3429</code>, <code>skills.sh</code> 9K Fake Skills, <code>W3C</code>, <code>Coinbase/AU10TIX</code> &amp; <code>USPS</code></strong></summary>
+
+* **Incident &amp; Advisory Overview:** Between December 21 and December 23, 2026, **US CISA**, **Ivanti**, **Microsoft**, **JFrog**, **W3C**, *BleepingComputer*, and *The Hacker News* reported new KEV zero-day mandates, global cloud-ITSM suspension amid AI-driven Entra ID intrusions, AI-agent skill poisoning, and high-profile vendor/federal disclosures:
+  * **CISA KEV Additions (Dec 22 — BOD 26-04 Due Dec 25):**
+    * **Apple iOS &amp; iPadOS `MobileBackup` Zero-Day (`CVE-2026-145459`, CVSS 7.0):** SQLite database SQL-injection / path-handling flaw enabling arbitrary code execution during backup processing; Apple shipped emergency fixes in **iOS `27.3.1` and iPadOS `27.3.1`** (Dec 21) after confirming exploitation in highly sophisticated targeted spyware attacks.
+    * **ServiceNow AI Platform (`CVE-2026-138442`, CVSS 9.3):** Escalated to KEV on December 22 following confirmed limited active exploitation of unsafe reflection (`CWE-470`) unauthenticated script-sandbox escape (Advisory `KB3241765`).
+  * **Ivanti Cloud ITSM Global Suspension &amp; Microsoft `Storm-3429` Campaign (Suspended Dec 21 / Reported Dec 21–22):** Following December 17 suspicious activity in its Washington-area data center and abnormal logins from Hong Kong, China, and Singapore, **Ivanti** globally suspended all **Cloud ITSM** environments on **December 21** after attackers breached a database holding customer integration secrets (Entra ID client secrets, Exchange OAuth secrets, API tokens, certificates). **Microsoft** tracks downstream exploitation since December 19 as **`Storm-3429`**, leveraging AI-automated tooling (`ARTEX`) and stolen **Entra ID service principals** to query **Microsoft Graph**, search mailboxes, and establish persistence while bypassing user MFA.
+  * **JFrog `LeaderboardCoup` on `skills.sh` &amp; `W3C` `Nu HTML Checker` Breach (Reported Dec 21–22):**
+    * **`skills.sh` (`LeaderboardCoup`):** **JFrog** exposed ~5,000–9,000+ fake AI coding agent skills (`-kit` GitHub repos and `surge.sh` hosts) inflating install counts on Vercel's **`skills.sh`** directory so setup scripts execute a two-stage **Windows infostealer** (resolving C2 via Ethereum smart contracts) targeting browser cookies, crypto wallets, and session tokens.
+    * **W3C Security Incident (Dec 19–20 / Reported Dec 21–22):** Attackers exploited **`GHSA-h42g-x9f9-rgvr` (CVSS 9.8 RCE)** in the public **Nu HTML Checker** (patched in **`26.12.22`**), pivoting via exposed SSH keys and credentials over 32 hours to read source repositories, staff/board mailboxes, and hashed W3C account passwords (forcing global password resets).
+  * **`USPS` `The Cabal`, `Coinbase`/`AU10TIX`, FBI `TraderTraitor`, DOJ `ShinyHunters` &amp; M365/Vault Phishing (Dec 21–23):**
+    * **USPS (`The Cabal`):** USPS confirmed containment of an incident after extortion group **`The Cabal`** listed it on December 19 claiming theft of *PostalOne!* business-mailing databases, employee directories, and plaintext credentials.
+    * **Coinbase / `AU10TIX` (Reported Dec 21–22):** Following a November 25 KYC-vendor intrusion, **Coinbase** severed ties with **AU10TIX** and issued December 18 customer notices warning that **government ID numbers, dates of birth, and links to ID photos/selfies** were exposed (Coinbase core systems and funds unaffected).
+    * **FBI `TraderTraitor` &amp; DOJ `ShinyHunters` / `BreachForums`:** On **December 21**, the **FBI** warned North Korea's **TraderTraitor** (`UNC4899`) operates fictitious blockchain firm **"CITA Lab"** and fake coding tests to compromise Web3 DevOps engineers; separately, the **DOJ** unsealed charges against two French nationals tied to **ShinyHunters** (60+ company breaches) and **BreachForums**.
+    * **`Demon Cookies` &amp; LastPass `LimoLane`:** ZeroBEC disclosed the **`Demon Cookies`** AiTM kit (Dec 23) using fake Adobe Sign / calendar invites to hijack M365 session cookies, alongside **LastPass `LimoLane`** emails from compromised mailboxes mimicking account-recovery/MFA alerts to harvest master passwords on `my.lastpass.co.com`.
+* **Solution / Remediation:**
+  1. **Apply Dec 25 KEV Fixes (`Apple` &amp; `ServiceNow`):** Update managed iPhones/iPads to **iOS/iPadOS `27.3.1+`** immediately; verify self-hosted **ServiceNow** builds meet **Advisory `KB3241765`** (`Yokohama Patch 13 HF5a+`, `Zurich Patch 10 HF4b+` / `Patch 12+ W46`, `Australia Patch 5c+` / `Patch 6–9 W46+`) and triage for prior compromise.
+  2. **Contain `Ivanti Cloud ITSM` / `Storm-3429` Integration Exposure:** Treat all secrets stored in Ivanti Cloud ITSM as compromised—immediately rotate **Microsoft Entra ID client secrets/certificates**, Exchange OAuth secrets, and API tokens; audit **Entra ID Service Principal sign-in logs**, **Microsoft Graph Activity Logs**, and Exchange mailbox-search audit records for rogue app permissions or post-Dec 17 activity.
+  3. **Gate AI Coding-Agent Skills, Patch `Nu HTML Checker` &amp; Block AiTM Phishing:** Restrict developer workstations from auto-installing unvetted `skills.sh` / third-party agent skills and inspect setup scripts in sandboxes; upgrade **Nu HTML Checker** to **`26.12.22+`** and rotate W3C/SSH secrets; enforce **FIDO2/WebAuthn passkeys** for M365 (`Demon Cookies`) and instruct staff never to follow password-vault alert links (`LimoLane`).
+
+</details>
+
+<details markdown="1">
+<summary><strong>[2026-12-22 | 🇪🇺 EU / 🇬🇧 UK] France <code>Fulli</code> Toll &amp; IBAN Breach, Germany <code>Yazio</code> 26.5M Escalation, UK <code>HMRC</code> 8.5M Taxpayer Controversy &amp; Holiday OT/ICS Alerts</strong></summary>
+
+* **Incident &amp; Advisory Overview:** Between December 21 and December 23, 2026, French mobility infrastructure, German health-tech regulators, UK parliamentary/ICO disclosures, and European cyber agencies reported major citizen/banking leaks and heightened OT/ICS readiness:
+  * **France `Fulli` (`Mobilis` / APRR) Electronic Toll &amp; EV-Charging Breach (Notified Dec 21–22):** French motorway toll and EV-charging provider **Fulli** (APRR group) alerted subscribers to a cyberattack hitting a billing database managed by subsidiary **Mobilis**, exposing **first/last names, email addresses, postal addresses, phone numbers, and IBAN/RIB bank details** (passwords and payment partner Slimpay unaffected; attackers intercepted before full exploitation, though phishing risks remain elevated).
+  * **Germany `Yazio` Calorie-App Breach Escalates to 26.5 Million Users (Reported Dec 21–22):** Regulatory breach filings in California and Texas confirmed that German health/fitness app **Yazio**'s November 15–16 internal analytics intrusion (via compromised technical credentials) exposed **26.5 million users** worldwide—leaking **names, emails, DOBs, height/weight/dietary goals, and subscription/invoice details** (plus city/Polar metadata for subsets; €25,000 ransom refused; passwords and full payment cards safe).
+  * **UK `HMRC` 8.5M Taxpayer Breach Controversy &amp; European Holiday OT/ICS Alerts (Dec 21–23):**
+    * **HMRC ICO Enforcement Fallout:** UK lawmakers demanded accountability after an **ICO** report revealed **HMRC** failed to notify **8.5 million taxpayers** whose **names and addresses** were stolen in a 2023 breach of a legacy server running an unpatched **Oracle WebLogic** flaw (flagged by NCSC in early 2024).
+    * **European OT/ICS &amp; CNI Posture:** Following the UK's December **National Cyber Action Plan** (banning ransomware payments for public-sector and CNI entities), **CERT-EU** and Swiss **NCSC** warned operators ahead of the holiday period against automated AI scanning (`Agentic` frameworks) targeting internet-exposed **Siemens SIMATIC S7** and **Tridium Niagara** OT/building-automation controllers.
+* **Solution / Remediation:**
+  1. **Defend Against SEPA/Toll Phishing &amp; Restrict Analytics Credentials (`Fulli` / `Yazio`):** Alert European toll and EV subscribers to fraudulent unpaid-toll SMS/SEPA direct-debit scams; eliminate shared/long-lived technical credentials on BI and analytics warehouses and mask PII in non-production/analytics environments.
+  2. **Retire Unpatched Legacy WebLogic &amp; Secure Holiday OT/ICS (`HMRC` / EU CNI):** Decommission or patch legacy **Oracle WebLogic** servers (paired with mandatory citizen breach notification policies), audit external networks for exposed **Siemens SIMATIC S7** / **Tridium Niagara** endpoints, and verify offline/immutable backups and 24/7 on-call escalation over the holiday window.
+
+</details>
 
 <details markdown="1">
 <summary><strong>[2026-12-21 | 🇪🇺 EU] <code>Sector16</code> OT/ICS Oil &amp; Grid Conspirator Sentenced, <code>Eurostar</code> Supplier Breach &amp; Belgium <code>FPS Finance</code> 600K Citizen Leak</strong></summary>
