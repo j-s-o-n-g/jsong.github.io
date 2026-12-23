@@ -1,4 +1,5 @@
 ---
+published: false
 title: "Migrating an On-Prem MySQL Server to AWS RDS over Site-to-Site VPN with DMS"
 date: 2026-11-22
 categories: [Cloud]
