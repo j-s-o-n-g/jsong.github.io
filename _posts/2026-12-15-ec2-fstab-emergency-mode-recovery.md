@@ -1,4 +1,5 @@
 ---
+published: false
 title: "EC2 Unreachable After Reboot: Recovering an Instance Stuck in Emergency Mode from a Bad fstab Entry"
 date: 2026-12-15
 categories: [Cloud]
